@@ -420,13 +420,17 @@ function startGame21() {
   t21score = 0
   t21lives = 3
   t21gameOverFlag = false
+
   t21scoreEl.textContent = `${t21score}`
   t21livesEl.textContent = `${t21lives}`
+
   t21gameOver.hidden = true
+
   let blocks = t21area.querySelectorAll('.target-block')
   blocks.forEach((block) => {
     block.remove()
   })
+
   startSpawning21()
 }
 
@@ -447,22 +451,26 @@ function startSpawning21() {
     let y = Math.floor(Math.random() * (areaRect.height - 100))
     let block = spawnBlock(t21area, x, y)
     block.classList.add('target-block')
+    block.isDead = false
     block.addEventListener('click', () => {
       if (t21gameOverFlag) return
+      if (block.isDead) return
+
+      block.isDead = true
       t21score += 1
       t21scoreEl.textContent = `${t21score}`
       block.remove()
     })
-
-
     function step() {
       if (t21gameOverFlag) {
         block.remove()
         return
       }
+      if (block.isDead) return
       x -= 2
       block.style.left = `${x}px`
       if (x + 100 < 0) {
+        block.isDead = true
         block.remove()
         t21lives -= 1
         t21livesEl.textContent = `${t21lives}`
@@ -489,9 +497,8 @@ function stopSpawning21() {
 t21restart.addEventListener('click', () => {
   startGame21()
 })
+
 startGame21()
-
-
 
   enableTooltips()
 })
